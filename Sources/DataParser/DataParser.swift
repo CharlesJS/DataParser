@@ -325,12 +325,6 @@ public struct DataParser<DataType: Collection> where DataType.Element == UInt8 {
     }
 
     public mutating func readUTF8String(byteCount: some BinaryInteger, advance: Bool = true) throws -> String {
-        guard #available(macOS 11.0, iOS 14.0, watchOS 7.0, tvOS 14.0, macCatalyst 14.0, *), versionCheck(11) else {
-            let codeUnits = try self.readArray(count: byteCount, ofType: UInt8.self, byteOrder: .host, advance: advance)
-
-            return String(decoding: codeUnits, as: UTF8.self)
-        }
-
         let byteCount = Int(byteCount)
 
         return try String(unsafeUninitializedCapacity: byteCount) {

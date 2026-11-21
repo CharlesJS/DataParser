@@ -5,21 +5,6 @@
 //  Created by Charles Srstka on 3/12/22.
 //
 
-#if DEBUG
-// To be used during testing only!
-func emulateMacOSVersion(_ vers: Int, closure: () throws -> ()) rethrows {
-    defer { emulatedVersion = Int.max }
-    emulatedVersion = vers
-
-    try closure()
-}
-
-nonisolated(unsafe) private var emulatedVersion = Int.max
-package func versionCheck(_ vers: Int) -> Bool { emulatedVersion >= vers }
-#else
-@inline(__always) func versionCheck(_: Int) -> Bool { true }
-#endif
-
 #if Foundation
 #if canImport(FoundationEssentials)
 import FoundationEssentials

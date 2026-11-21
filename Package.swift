@@ -1,15 +1,15 @@
-// swift-tools-version:6.2
+// swift-tools-version:6.4
 
 import PackageDescription
 
 let package = Package(
     name: "DataParser",
     platforms: [
-        .macOS(.v10_15),
-        .iOS(.v12),
-        .tvOS(.v12),
-        .watchOS(.v4),
-        .macCatalyst(.v13)
+        .macOS(.v12),
+        .iOS(.v15),
+        .tvOS(.v15),
+        .watchOS(.v9),
+        .macCatalyst(.v15)
     ],
     products: [
         .library(

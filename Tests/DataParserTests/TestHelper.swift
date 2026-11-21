@@ -54,10 +54,6 @@ internal struct TestHelper {
 
     public static func runParserTests<T>(expectPointerAccess: Bool, closure: ([UInt8]) -> DataParser<T>) throws {
         try self._runParserTests(expectPointerAccess: expectPointerAccess, closure: closure)
-
-        try emulateMacOSVersion(10) {
-            try self._runParserTests(expectPointerAccess: expectPointerAccess, closure: closure)
-        }
     }
 
     private static func _runParserTests<T>(expectPointerAccess: Bool, closure: ([UInt8]) -> DataParser<T>) throws {
