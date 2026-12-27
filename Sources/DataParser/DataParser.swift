@@ -306,19 +306,6 @@ public struct DataParser<DataType: Collection> where DataType.Element == UInt8 {
         let endIndex = self.data.index(startIndex, offsetBy: count)
         let range = startIndex..<endIndex
 
-#if Foundation
-        if let data = self.data as? any DataProtocol,
-           let returnValue = withUnsafeRegion(in: data, range: range, { closure($0) }) {
-#if DEBUG
-            self.accessCounts[.pointerAccess, default: 0] += 1
-#endif
-            
-            if advance { try self.skipBytes(count) }
-
-            return returnValue
-        }
-#endif
-
         if let returnValue = self.data.withContiguousStorageIfAvailable({
             let ptr = $0.baseAddress!.advanced(by: self.data.distance(from: self.data.startIndex, to: startIndex))
             let buf = UnsafeRawBufferPointer(start: ptr, count: count)
@@ -333,6 +320,19 @@ public struct DataParser<DataType: Collection> where DataType.Element == UInt8 {
 
             return returnValue
         }
+
+#if Foundation
+        if let data = self.data as? any DataProtocol,
+           let returnValue = withUnsafeRegion(in: data, range: range, { closure($0) }) {
+#if DEBUG
+            self.accessCounts[.pointerAccess, default: 0] += 1
+#endif
+            
+            if advance { try self.skipBytes(count) }
+
+            return returnValue
+        }
+#endif
 
         return try self.readBytes(count: count, advance: advance).withUnsafeBytes(closure)
     }
@@ -422,18 +422,6 @@ public struct DataParser<DataType: Collection> where DataType.Element == UInt8 {
 
         let endIndex = self.data.index(startIndex, offsetBy: byteCount)
 
-#if Foundation
-        if let data = self.data as? any DataProtocol, copyMemory(to: destPointer, from: data, range: startIndex..<endIndex) {
-#if DEBUG
-            self.accessCounts[.pointerAccess, default: 0] += 1
-#endif
-
-            if advance { self._cursor = endIndex }
-
-            return
-        }
-#endif
-
         if self.data[startIndex..<endIndex].withContiguousStorageIfAvailable({ buf in
             assert(buf.count >= byteCount)
 
@@ -453,6 +441,18 @@ public struct DataParser<DataType: Collection> where DataType.Element == UInt8 {
                 }
             }
         }
+
+#if Foundation
+        if let data = self.data as? any DataProtocol, copyMemory(to: destPointer, from: data, range: startIndex..<endIndex) {
+#if DEBUG
+            self.accessCounts[.pointerAccess, default: 0] += 1
+#endif
+
+            if advance { self._cursor = endIndex }
+
+            return
+        }
+#endif
     }
 
     public mutating func copyToPointer<T>(
