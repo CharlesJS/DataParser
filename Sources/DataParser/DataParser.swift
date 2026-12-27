@@ -434,12 +434,8 @@ public struct DataParser<DataType: Collection> where DataType.Element == UInt8 {
             if advance {
                 self._cursor = endIndex
             }
-        }) as Void? == nil {
-            try _makeAtomic(advance: advance) { parser throws(DataParserError) in
-                for i in 0..<byteCount {
-                    destPointer.storeBytes(of: try parser.readByte(advance: true), toByteOffset: i, as: UInt8.self)
-                }
-            }
+        }) as Void? != nil {
+            return
         }
 
 #if Foundation
@@ -453,6 +449,12 @@ public struct DataParser<DataType: Collection> where DataType.Element == UInt8 {
             return
         }
 #endif
+
+        try _makeAtomic(advance: advance) { parser throws(DataParserError) in
+            for i in 0..<byteCount {
+                destPointer.storeBytes(of: try parser.readByte(advance: true), toByteOffset: i, as: UInt8.self)
+            }
+        }
     }
 
     public mutating func copyToPointer<T>(
