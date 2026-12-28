@@ -5,10 +5,6 @@ import Testing
 #if canImport(FoundationEssentials)
 import Dispatch
 import FoundationEssentials
-
-extension CocoaError: @retroactive Equatable {
-    public static func == (lhs: Self, rhs: Self) -> Bool { lhs.code == rhs.code }
-}
 #else
 import Foundation
 #endif
@@ -148,7 +144,7 @@ import Glibc
                 
                 TestHelper.testFailure(
                     &cStringParser,
-                    expectedError: CocoaError(.fileReadInapplicableStringEncoding),
+                    expectedError: DataParserError.invalidData,
                     reason: "Should fail if the string cannot be rendered in the requested encoding"
                 ) { try $0.readCString(encoding: .nonLossyASCII, advance: $1) }
                 
@@ -172,14 +168,14 @@ import Glibc
                 
                 TestHelper.testFailure(
                     &rawParser,
-                    expectedError: CocoaError(.fileReadCorruptFile),
+                    expectedError: DataParserError.invalidData,
                     reason: "Should fail because there are no terminator bytes in the data"
                 ) { try $0.readCString(byteCount: length, requireNullTerminator: true, encoding: encoding, advance: $1) }
             }
             
             TestHelper.testFailure(
                 &rawParser,
-                expectedError: CocoaError(.fileReadInapplicableStringEncoding),
+                expectedError: DataParserError.invalidData,
                 reason: "Should fail if the string cannot be rendered in the requested encoding"
             ) { try $0.readString(byteCount: length, encoding: .nonLossyASCII, advance: $1) }
             
@@ -201,8 +197,8 @@ import Glibc
             (FileManager.default.homeDirectoryForCurrentUser.path, true, nil),
             ("/dev/does/not/exist", true, nil),
             ("/dev/also/does/not/exist", false, nil),
-            ("\0\0\0", false, CocoaError(.fileReadUnknown)),
-            ("\0\0\0", true, CocoaError(.fileReadUnknown)),
+            ("\0\0\0", false, DataParserError.invalidData),
+            ("\0\0\0", true, DataParserError.invalidData)
         ]
         
         var data = Data()

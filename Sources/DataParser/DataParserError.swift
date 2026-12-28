@@ -6,5 +6,6 @@
 
 public enum DataParserError: Swift.Error {
     case invalidArgument
+    case invalidData
     case outOfBounds
 }
